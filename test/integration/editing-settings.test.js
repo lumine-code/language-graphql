@@ -1,11 +1,12 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("node:path");
 
 describe("graphql editing settings", () => {
   let editor;
 
   beforeEach(async () => {
-    jasmine.useRealClock();
-    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, ".."));
+    const pack = await lumine.packages.activatePackage(path.resolve(__dirname, "../.."));
     await pack.resourceLoadPromise;
     editor = await lumine.workspace.open();
     editor.setGrammar(lumine.grammars.grammarForScopeName("source.graphql"));
@@ -17,7 +18,7 @@ describe("graphql editing settings", () => {
 
   async function setText(text) {
     editor.setText(text);
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
   }
 
   it("selects variable and directive names with their syntax prefixes", async () => {
@@ -26,13 +27,13 @@ describe("graphql editing settings", () => {
       editor.getBuffer().positionForCharacterIndex(editor.getText().indexOf("value") + 1),
     );
     editor.selectWordsContainingCursors();
-    expect(editor.getSelectedText()).toBe("$value");
+    assert.equal(editor.getSelectedText(), "$value");
     await setText("query Test { x @include(if: true) }");
     editor.setCursorBufferPosition(
       editor.getBuffer().positionForCharacterIndex(editor.getText().indexOf("include") + 1),
     );
     editor.selectWordsContainingCursors();
-    expect(editor.getSelectedText()).toBe("@include");
+    assert.equal(editor.getSelectedText(), "@include");
   });
 
   it("pairs supported syntax without inventing unsupported quotes or containers", async () => {
@@ -50,9 +51,7 @@ describe("graphql editing settings", () => {
       editor.setCursorBufferPosition([editor.getLastBufferRow(), Infinity]);
       await editor.insertText(typed);
       await editor.whenGrammarSettled();
-      expect(editor.getText())
-        .withContext(typed)
-        .toBe("" + expected);
+      assert.equal(editor.getText(), "" + expected, typed);
     }
   });
 
@@ -65,7 +64,7 @@ describe("graphql editing settings", () => {
       await setText("");
       await editor.insertText("'");
       await editor.whenGrammarSettled();
-      expect(editor.getText()).toBe("''");
+      assert.equal(editor.getText(), "''");
     } finally {
       lumine.config.unset("bracket-matcher.autocompleteCharacters", {
         scopeSelector: ".source.graphql",
